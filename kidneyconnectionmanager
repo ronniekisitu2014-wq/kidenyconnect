@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kidney Recipient Connection Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2a6bc1;
+            --primary-light: #6ba4e9;
+            --secondary: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --border-radius: 10px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f7fb;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            width: 250px;
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo i {
+            font-size: 28px;
+            margin-right: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 8px 0;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-item i {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            grid-column: 2;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .welcome h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .welcome p {
+            color: var(--gray);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid var(--primary);
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        /* Status Overview */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .status-item {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            background: var(--light);
+            transition: var(--transition);
+        }
+        
+        .status-item:hover {
+            transform: translateY(-3px);
+        }
+        
+        .status-item h4 {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .status-item p {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+        
+        .badge-complete {
+            background: #e0f7ea;
+            color: var(--secondary);
+        }
+        
+        .badge-active {
+            background: #e3f2fd;
+            color: var(--primary);
+        }
+        
+        .badge-warning {
+            background: #fff8e1;
+            color: var(--warning);
+        }
+        
+        /* Outreach Tracker */
+        .outreach-stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .stat {
+            padding: 15px;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 10px;
+            width: 65%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: var(--light);
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .action-btn i {
+            margin-right: 8px;
+        }
+        
+        /* Donor Pipeline */
+        .pipeline-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .pipeline-table th, .pipeline-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .pipeline-table th {
+            background: var(--light);
+            font-weight: 500;
+        }
+        
+        .pipeline-table tr {
+            transition: var(--transition);
+        }
+        
+        .pipeline-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-1 { background: var(--secondary); }
+        .status-2 { background: var(--primary); }
+        .status-3 { background: var(--warning); }
+        
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1e5bac;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Resources */
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .resource-card {
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background: var(--light);
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+        
+        .resource-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .resource-card h4 {
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .resource-card p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        /* Messages */
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+        
+        .message:hover {
+            background-color: #f9f9f9;
+            border-radius: var(--border-radius);
+            padding: 10px;
+        }
+        
+        .message-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .message-content {
+            flex-grow: 1;
+        }
+        
+        .message-sender {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .message-text {
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+        
+        .message-time {
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        /* Recipient Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        /* Focus styles for accessibility */
+        button:focus, .action-btn:focus, .menu-item:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .main-content {
+                grid-column: 1;
+            }
+            
+            .status-grid, .resources-grid, .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .user-info {
+                margin-top: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .outreach-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .quick-actions {
+                flex-direction: column;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .card-header .btn {
+                margin-top: 10px;
+            }
+        }
+        
+        /* Animation for progress bar */
+        @keyframes progressAnimation {
+            0% { width: 0%; }
+        }
+        
+        .progress {
+            animation: progressAnimation 1.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-kidney" aria-hidden="true"></i>
+                <h1>KidneyConnect</h1>
+            </div>
+            
+            <div class="menu-item active" tabindex="0">
+                <i class="fas fa-home" aria-hidden="true"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="menu-item" tabindex="0">
+                <i class="fas fa-user-friends" aria-hidden="true"></i>
+                <span>Recipient Pipeline</span>
+            </div>
+            <div class="menu-item" tabindex="0">
+                <i class="fas fa-database" aria-hidden="true"></i>
+                <span>Donor Database</span>
+            </div>
+            <div class="menu-item" tabindex="0">
+                <i class="fas fa-medkit" aria-hidden="true"></i>
+                <span>Matching Algorithm</span>
+            </div>
+            <div class="menu-item" tabindex="0">
+                <i class="fas fa-file-medical" aria-hidden="true"></i>
+                <span>Resources</span>
+            </div>
+            <div class="menu-item" tabindex="0">
+                <i class="fas fa-comments" aria-hidden="true"></i>
+                <span>Messages</span>
+            </div>
+            <div class="menu-item" tabindex="0">
+                <i class="fas fa-cog" aria-hidden="true"></i>
+                <span>Settings</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="welcome">
+                    <h2>Welcome, Coordinator!</h2>
+                    <p>Manage recipient-donor matching process</p>
+                </div>
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Coordinator+Smith&background=2a6bc1&color=fff" alt="Coordinator Smith profile picture">
+                    <div>
+                        <h4>Sarah Smith</h4>
+                        <p>Transplant Coordinator</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Overview -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Matching Overview</h3>
+                    <button class="btn btn-outline">Generate Report</button>
+                </div>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <h4>Active Recipients</h4>
+                        <p>42</p>
+                        <span class="status-badge badge-active">Processing</span>
+                    </div>
+                    <div class="status-item">
+                        <h4>Available Donors</h4>
+                        <p>28</p>
+                    </div>
+                    <div class="status-item">
+                        <h4>Successful Matches</h4>
+                        <p>15</p>
+                        <span class="status-badge badge-complete">This Month</span>
+                    </div>
+                    <div class="status-item">
+                        <h4>Urgent Cases</h4>
+                        <p>7</p>
+                        <span class="status-badge badge-warning">Priority</span>
+                    </div>
+                    <div class="status-item">
+                        <h4>Avg. Match Time</h4>
+                        <p>18 days</p>
+                    </div>
+                    <div class="status-item">
+                        <h4>Success Rate</h4>
+                        <p>92%</p>
+                        <span class="status-badge badge-complete">Excellent</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recipient Management -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Recipient Management</h3>
+                    <button class="btn btn-primary">Add New Recipient</button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="search">Search Recipients</label>
+                        <input type="text" id="search" placeholder="Name, blood type, location...">
+                    </div>
+                    <div class="form-group">
+                        <label for="filter">Filter by Status</label>
+                        <select id="filter">
+                            <option>All Recipients</option>
+                            <option>Waiting for Match</option>
+                            <option>Testing Phase</option>
+                            <option>Scheduled for Surgery</option>
+                            <option>Post-Transplant</option>
+                        </select>
+                    </div>
+                </div>
+                <table class="pipeline-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Blood Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Potential Donors</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Michael Chen</td>
+                            <td>O+</td>
+                            <td>New York, NY</td>
+                            <td><span class="status-indicator status-1"></span> Testing Phase</td>
+                            <td>3 potential matches</td>
+                            <td><button class="btn btn-outline">View Matches</button></td>
+                        </tr>
+                        <tr>
+                            <td>Jessica Williams</td>
+                            <td>AB-</td>
+                            <td>Boston, MA</td>
+                            <td><span class="status-indicator status-2"></span> Waiting for Match</td>
+                            <td>No matches yet</td>
+                            <td><button class="btn btn-outline">Find Donors</button></td>
+                        </tr>
+                        <tr>
+                            <td>Robert Johnson</td>
+                            <td>B+</td>
+                            <td>Philadelphia, PA</td>
+                            <td><span class="status-indicator status-3"></span> Urgent</td>
+                            <td>1 potential match</td>
+                            <td><button class="btn btn-outline">Expedite</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Donor Database -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Donor Database</h3>
+                    <button class="btn btn-primary">Add New Donor</button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="donor-search">Search Donors</label>
+                        <input type="text" id="donor-search" placeholder="Name, blood type, location...">
+                    </div>
+                    <div class="form-group">
+                        <label for="donor-filter">Filter by Status</label>
+                        <select id="donor-filter">
+                            <option>All Donors</option>
+                            <option>Available</option>
+                            <option>In Testing</option>
+                            <option>Matched</option>
+                            <option>Donated</option>
+                        </select>
+                    </div>
+                </div>
+                <table class="pipeline-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Blood Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Compatibility Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Alex Lewis</td>
+                            <td>O+</td>
+                            <td>New Jersey, NJ</td>
+                            <td><span class="status-indicator status-1"></span> Available</td>
+                            <td>98% with M. Chen</td>
+                            <td><button class="btn btn-outline">View Details</button></td>
+                        </tr>
+                        <tr>
+                            <td>Sarah Miller</td>
+                            <td>AB-</td>
+                            <td>Hartford, CT</td>
+                            <td><span class="status-indicator status-2"></span> In Testing</td>
+                            <td>92% with J. Williams</td>
+                            <td><button class="btn btn-outline">View Details</button></td>
+                        </tr>
+                        <tr>
+                            <td>James Wilson</td>
+                            <td>B+</td>
+                            <td>Baltimore, MD</td>
+                            <td><span class="status-indicator status-1"></span> Available</td>
+                            <td>87% with R. Johnson</td>
+                            <td><button class="btn btn-outline">View Details</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resources and Messages -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                <!-- Resources -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Matching Resources</h3>
+                    </div>
+                    <div class="resources-grid">
+                        <div class="resource-card">
+                            <h4>Compatibility Guidelines</h4>
+                            <p>Blood type matching and crossmatching procedures</p>
+                            <button class="btn btn-outline">View Guidelines</button>
+                        </div>
+                        <div class="resource-card">
+                            <h4>Donor FAQ</h4>
+                            <p>Answer common questions about donation process</p>
+                            <button class="btn btn-outline">Download PDF</button>
+                        </div>
+                        <div class="resource-card">
+                            <h4>Matching Algorithm</h4>
+                            <p>Documentation on our matching process</p>
+                            <button class="btn btn-outline">View Documentation</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Activity</h3>
+                    </div>
+                    <div class="messages">
+                        <div class="message">
+                            <div class="message-avatar">MC</div>
+                            <div class="message-content">
+                                <div class="message-sender">Match Completed</div>
+                                <div class="message-text">Michael Chen and Alex Lewis are a confirmed match. Surgery scheduled for Nov 28.</div>
+                                <div class="message-time">2 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="message">
+                            <div class="message-avatar">NA</div>
+                            <div class="message-content">
+                                <div class="message-sender">New Application</div>
+                                <div class="message-text">New recipient application from David Brown (A+, Chicago, IL).</div>
+                                <div class="message-time">1 day ago</div>
+                            </div>
+                        </div>
+                        <div class="message">
+                            <div class="message-avatar">TM</div>
+                            <div class="message-content">
+                                <div class="message-sender">Testing Complete</div>
+                                <div class="message-text">Test results for Sarah Miller are in. She's compatible with Jessica Williams.</div>
+                                <div class="message-time">2 days ago</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" style="width: 100%; margin-top: 15px;">View All Activity</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple interactivity for demonstration
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click event to menu items
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Add keyboard navigation to menu items
+            menuItems.forEach(item => {
+                item.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        menuItems.forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                });
+            });
+            
+            // Add click event to action buttons
+            const actionButtons = document.querySelectorAll('.action-btn, .btn');
+            actionButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('This feature would open in a real application.');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
